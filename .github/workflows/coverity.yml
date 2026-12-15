@@ -1,0 +1,28 @@
+name: Coverity Scan
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # Every Monday at 00:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverity:
+    env:
+      COVERITY_SCAN_TOKEN: ${{ secrets.COVERITY_SCAN_TOKEN }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential autotools-dev automake curl git libcap2-bin libtest-command-perl
+
+      - name: Run Coverity Scan
+        if: ${{ env.COVERITY_SCAN_TOKEN != '' }}
+        run: |
+          ci/deploy-coverity.sh
